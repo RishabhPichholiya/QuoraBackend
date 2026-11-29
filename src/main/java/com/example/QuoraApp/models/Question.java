@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Document(collation = "questions")
+@Document(collection = "questions")
 public class Question {
 
     @Id

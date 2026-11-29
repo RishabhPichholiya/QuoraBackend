@@ -25,17 +25,23 @@ public class QuestionController {
 
     @GetMapping("/{id}")
     public Mono<QuestionResponseDTO> getQuestionById(@PathVariable String id){
-        throw new UnsupportedOperationException("Not Implemented.");
+
+        return questionService.getQuestionById(id)
+                .doOnSuccess(response -> System.out.println("Question found: " + response))
+                .doOnError(error -> System.out.println("Error finding question: " + error));
     }
 
     @GetMapping()
     public Flux<QuestionResponseDTO> getAllQuestions(){
-        throw new UnsupportedOperationException("Not Implemented.");
+        return questionService.getAllQuestions()
+                .doOnError(error -> System.out.println("No Questions Found" + error));
     }
 
     @DeleteMapping("/{id}")
     public Mono<Void> deleteQuestionById(@PathVariable String id){
-        throw new UnsupportedOperationException("Not Implemented.");
+        return questionService.deleteQuestionById(id)
+                .doOnSuccess(response -> System.out.println("Question Deleted...: " + response))
+                .doOnError(error -> System.out.println("Error finding question: " + error));
     }
 
     @GetMapping("/search")
@@ -44,7 +50,7 @@ public class QuestionController {
             @RequestParam(defaultValue = "0" ) int page,
             @RequestParam(defaultValue = "10") int size
     ){
-        throw new UnsupportedOperationException("Not Implemented.");
+        return questionService.searchQuestionsByOffset(query, page, size);
     }
 
     @GetMapping("/tag/{tag}")
