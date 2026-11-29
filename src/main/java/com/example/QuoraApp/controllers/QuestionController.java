@@ -32,9 +32,11 @@ public class QuestionController {
     }
 
     @GetMapping()
-    public Flux<QuestionResponseDTO> getAllQuestions(){
-        return questionService.getAllQuestions()
-                .doOnError(error -> System.out.println("No Questions Found" + error));
+    public Flux<QuestionResponseDTO> getAllQuestions(
+            @RequestParam(required = false) String cursor,
+            @RequestParam(required = true) int size
+    ){
+        return questionService.getAllQuestions(cursor, size);
     }
 
     @DeleteMapping("/{id}")

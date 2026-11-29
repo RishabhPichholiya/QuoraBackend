@@ -14,7 +14,7 @@ public interface IQuestionService {
 
     public Mono<Void> deleteQuestionById(String id);
 
-    public Flux<QuestionResponseDTO> getAllQuestions();
+    public Flux<QuestionResponseDTO> getAllQuestions(String cursor, int size);
 
     public Flux<QuestionResponseDTO> searchQuestionsByOffset(String searchTerm, int offset, int page);
 
