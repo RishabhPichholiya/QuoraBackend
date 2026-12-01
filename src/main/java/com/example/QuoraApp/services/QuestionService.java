@@ -3,7 +3,9 @@ package com.example.QuoraApp.services;
 import com.example.QuoraApp.adapter.QuestionAdapter;
 import com.example.QuoraApp.dto.QuestionRequestDTO;
 import com.example.QuoraApp.dto.QuestionResponseDTO;
+import com.example.QuoraApp.events.ViewCountEvent;
 import com.example.QuoraApp.models.Question;
+import com.example.QuoraApp.producers.KafkaEventProducer;
 import com.example.QuoraApp.repositories.QuestionRepository;
 import com.example.QuoraApp.utils.CursorUtils;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +23,8 @@ public class QuestionService implements IQuestionService {
 
     private final QuestionRepository questionRepository;
 
+    private final KafkaEventProducer kafkaEventProducer;
+
     // CREATE QUESTION
     @Override
     public Mono<QuestionResponseDTO> createQuestion(QuestionRequestDTO questionRequestDTO) {
@@ -36,17 +40,6 @@ public class QuestionService implements IQuestionService {
                 .map(QuestionAdapter::toQuestionResponseDTO)
                 .doOnSuccess(response -> System.out.println("Question created successfully: " + response))
                 .doOnError(error -> System.out.println("Error creating question: "+ error));
-
-    }
-
-    // GET QUESTION BY ID
-    @Override
-    public Mono<QuestionResponseDTO> getQuestionById(String id) {
-
-        return questionRepository.findById(id)
-                .map(QuestionAdapter::toQuestionResponseDTO)
-                .doOnSuccess(response -> System.out.println("Question Found successfully: " + response))
-                .switchIfEmpty( Mono.error(new RuntimeException("Question Not Found..")));
 
     }
 
@@ -89,5 +82,22 @@ public class QuestionService implements IQuestionService {
                 .doOnComplete(() -> System.out.println("Questions searched successfully: " ));
     }
 
+
+    // GET QUESTION BY ID
+    @Override
+    public Mono<QuestionResponseDTO> getQuestionById(String id) {
+
+        return questionRepository.findById(id)
+                .map(QuestionAdapter::toQuestionResponseDTO)
+                .doOnError(error -> System.out.println("Error fetching question" + error))
+                .doOnSuccess(response -> {
+                    System.out.println("Question Found successfully: " + response);
+                    ViewCountEvent viewCountEvent = new ViewCountEvent(id, "question", LocalDateTime.now());
+                    kafkaEventProducer.publishViewCountEvent(viewCountEvent);
+                        }
+                )
+                ;
+
+    }
 
 }
