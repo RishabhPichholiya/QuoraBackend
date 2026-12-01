@@ -1,3 +1,4 @@
+
 spring:
   application:
     name: QuoraApp
@@ -5,3 +6,16 @@ spring:
   mongodb:
     uri: mongodb://127.0.0.1:27017/quora_db
     auto-index-creation: true
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    consumer:
+      group-id: view-count-consumer
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer

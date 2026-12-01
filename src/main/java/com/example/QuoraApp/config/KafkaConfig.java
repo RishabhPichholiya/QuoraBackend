@@ -11,8 +11,8 @@ import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.core.*;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
-import tools.jackson.databind.deser.jdk.StringDeserializer;
-import tools.jackson.databind.ser.jdk.StringSerializer;
+import org.apache.kafka.common.serialization.StringDeserializer;
+import org.apache.kafka.common.serialization.StringSerializer;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -27,7 +27,7 @@ public class KafkaConfig {
     @Value("${spring.kafka.group-id:view-count-consumer}")
     private String groupId;
 
-    public static  final String TOPIC_NAME = "view-count-topic";
+    public static final String TOPIC_NAME = "view-count-topic";
 
     @Bean
     public ProducerFactory<String, Object> producerFactory(){
@@ -46,6 +46,7 @@ public class KafkaConfig {
         configProps.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);
         configProps.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         configProps.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JacksonJsonDeserializer.class);
+        configProps.put(JacksonJsonDeserializer.TRUSTED_PACKAGES, "com.example.QuoraApp.events");
 
         return new DefaultKafkaConsumerFactory<>(configProps);
     }
