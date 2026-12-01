@@ -5,7 +5,9 @@ import com.example.QuoraApp.dto.QuestionRequestDTO;
 import com.example.QuoraApp.dto.QuestionResponseDTO;
 import com.example.QuoraApp.events.ViewCountEvent;
 import com.example.QuoraApp.models.Question;
+import com.example.QuoraApp.models.QuestionElasticDocument;
 import com.example.QuoraApp.producers.KafkaEventProducer;
+import com.example.QuoraApp.repositories.QuestionDocumentRepository;
 import com.example.QuoraApp.repositories.QuestionRepository;
 import com.example.QuoraApp.utils.CursorUtils;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +18,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +27,10 @@ public class QuestionService implements IQuestionService {
     private final QuestionRepository questionRepository;
 
     private final KafkaEventProducer kafkaEventProducer;
+
+    private final QuestionIndexService questionIndexService;
+
+    private final QuestionDocumentRepository questionDocumentRepository;
 
     // CREATE QUESTION
     @Override
@@ -37,7 +44,10 @@ public class QuestionService implements IQuestionService {
                 .build();
 
         return questionRepository.save(question)
-                .map(QuestionAdapter::toQuestionResponseDTO)
+                .map(savedQuestion -> {
+                    questionIndexService.createQuestionIndex(savedQuestion); //dumping the question to elastic search
+                    return QuestionAdapter.toQuestionResponseDTO(savedQuestion);
+                })
                 .doOnSuccess(response -> System.out.println("Question created successfully: " + response))
                 .doOnError(error -> System.out.println("Error creating question: "+ error));
 
@@ -80,6 +90,11 @@ public class QuestionService implements IQuestionService {
                 .map(QuestionAdapter::toQuestionResponseDTO)
                 .doOnError(error -> System.out.println("Error searching questions: "+ error))
                 .doOnComplete(() -> System.out.println("Questions searched successfully: " ));
+    }
+
+    @Override
+    public List<QuestionElasticDocument> searchQuestionsByElasticSearch(String query) {
+        return questionDocumentRepository.findByTitleContainingOrContentContaining(query,query);
     }
 
 

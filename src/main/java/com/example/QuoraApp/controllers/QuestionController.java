@@ -2,11 +2,14 @@ package com.example.QuoraApp.controllers;
 
 import com.example.QuoraApp.dto.QuestionRequestDTO;
 import com.example.QuoraApp.dto.QuestionResponseDTO;
+import com.example.QuoraApp.models.QuestionElasticDocument;
 import com.example.QuoraApp.services.IQuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/questions")
@@ -62,5 +65,10 @@ public class QuestionController {
             @RequestParam(defaultValue = "10") int size
     ){
         throw new UnsupportedOperationException("Not Implemented.");
+    }
+
+    @GetMapping("/elasticsearch")
+    public List<QuestionElasticDocument> searchQuestionsByElasticSearch (@RequestParam String query) {
+        return questionService.searchQuestionsByElasticSearch(query);
     }
 }
