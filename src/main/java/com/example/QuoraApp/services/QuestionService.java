@@ -21,6 +21,7 @@ public class QuestionService implements IQuestionService {
 
     private final QuestionRepository questionRepository;
 
+    // CREATE QUESTION
     @Override
     public Mono<QuestionResponseDTO> createQuestion(QuestionRequestDTO questionRequestDTO) {
 
@@ -38,6 +39,7 @@ public class QuestionService implements IQuestionService {
 
     }
 
+    // GET QUESTION BY ID
     @Override
     public Mono<QuestionResponseDTO> getQuestionById(String id) {
 
@@ -48,6 +50,7 @@ public class QuestionService implements IQuestionService {
 
     }
 
+    // DELETE QUESTION BY ID
     @Override
     public Mono<Void> deleteQuestionById(String id) {
 
